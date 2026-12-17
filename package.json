@@ -12,7 +12,6 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@next/swc-win32-x64-msvc": "^16.5.2",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^9.8.2",
     "@splinetool/react-spline": "^4.2.0",
