@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { MuseumHeader } from "@/components/MuseumHeader";
 import { MuseumFooter } from "@/components/MuseumFooter";
+import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
@@ -49,6 +50,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <MuseumHeader />
+        <WebVitalsReporter />
         <main id="main-content" className="flex-1">
           {children}
         </main>

@@ -104,7 +104,7 @@ export function ContributePortal() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
     setFormSuccess(null);
@@ -124,8 +124,23 @@ export function ContributePortal() {
       return;
     }
 
+    let serverId = `SUB-${105 + queue.length}`;
+    try {
+      const res = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed.data),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { id?: string };
+        if (json.id) serverId = json.id;
+      }
+    } catch {
+      // Offline / local fallback
+    }
+
     const newItem: QueueItem = {
-      id: `SUB-${105 + queue.length}`,
+      id: serverId,
       title: parsed.data.title,
       url: parsed.data.url,
       type: parsed.data.type,

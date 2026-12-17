@@ -6,6 +6,10 @@ import type { ReconstructionEntry } from "@/lib/data/reconstructions";
 
 export function ReconstructionViewer({ entry }: { entry: ReconstructionEntry }) {
   const [viewMode, setViewMode] = useState<"split" | "sandbox">("split");
+  const sandboxOrigin = process.env.NEXT_PUBLIC_SANDBOX_ORIGIN?.replace(/\/$/, "");
+  const crossOriginSrc = sandboxOrigin
+    ? `${sandboxOrigin}/reconstructions/${entry.slug}/index.html`
+    : undefined;
 
   return (
     <div className="space-y-6">
@@ -99,11 +103,12 @@ export function ReconstructionViewer({ entry }: { entry: ReconstructionEntry }) 
         >
           <div className="flex items-center justify-between border-b border-stone-800 px-4 py-2 text-xs font-mono-archival text-stone-300">
             <span>Sandboxed Reconstruction Frame</span>
-            <span>Isolated Origin</span>
+            <span>{crossOriginSrc ? "Cross-Origin Sandbox" : "Local srcDoc Sandbox"}</span>
           </div>
           <iframe
             title={`Sandboxed reconstruction of ${entry.title}`}
-            srcDoc={entry.reconstructedHtml}
+            src={crossOriginSrc}
+            srcDoc={crossOriginSrc ? undefined : entry.reconstructedHtml}
             sandbox="allow-scripts"
             className="h-[460px] w-full bg-white"
           />
