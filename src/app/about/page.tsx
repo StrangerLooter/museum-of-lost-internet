@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CrossingRibbonBanner } from "@/components/CrossingRibbonBanner";
 
 export const metadata: Metadata = {
   title: "About the Museum",
@@ -11,6 +12,7 @@ export default function AboutPage() {
       <h1 className="font-serif-display text-3xl sm:text-4xl font-semibold text-[#16181A]">
         About The Museum of Lost Internet
       </h1>
+      <CrossingRibbonBanner />
       <p className="text-base text-[#4A4E54] leading-relaxed">
         &ldquo;Nothing on the internet should be forgotten.&rdquo; The Museum of
         Lost Internet is an independent digital institution dedicated to

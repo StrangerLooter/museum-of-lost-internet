@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getAllEras, getWebsitesByEra } from "@/lib/domain/repository";
+import { BubblePosterBand } from "@/components/ui/bubble-poster-band";
 
 export const metadata: Metadata = {
   title: "Internet Eras",
@@ -24,6 +25,14 @@ export default function ErasPage() {
           digital communities evolved from pre-web networks to the AI era.
         </p>
       </header>
+
+      <div className="mt-8">
+        <BubblePosterBand
+          kicker="Swiss Poster Archive · 1969–Present"
+          title="Eight Generations of the Networked World"
+          subtitle="From ARPANET and dial-up BBSs to GeoCities, Flash portals, and the modern AI web."
+        />
+      </div>
 
       <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
         {eras.map((era) => {
