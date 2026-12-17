@@ -109,14 +109,15 @@ export default function MuseumHubPage() {
 
       <MuseumPassportBadge />
 
-      {/* R3F 3D Orbit Artifact Sphere */}
-      <section aria-label="3D Artifact Orbit Sphere" className="mt-10">
+      {/* The Internet Memory Universe */}
+      <section aria-label="The Internet Memory Universe" className="mt-10">
         <div className="mb-4">
           <h2 className="font-serif-display text-2xl font-semibold text-[#16181A]">
-            3D Era Artifact Nebula (React Three Fiber)
+            The Internet Memory Universe (3D Era Artifact Nebula 2.0)
           </h2>
           <p className="text-sm text-[#4A4E54]">
-            160 color-coded nodes representing preserved websites and artifacts across 8 internet eras.
+            Explore 8 historical eras, floating exhibit frames, relationship
+            links, and timeline mode—driven by verified museum records.
           </p>
         </div>
         <OrbitArtifactGallery />

@@ -16,14 +16,11 @@ An interactive digital museum, historical web archive, and progressive 2D/3D exh
 - **Epistemic Classification System**: Distinguishes `VERIFIED_FACT`, `HISTORICAL_INTERPRETATION`, `COMMUNITY_SUBMITTED`, `AI_GENERATED_SUMMARY`, and `AI_RECONSTRUCTION`.
 
 ### 2. Interactive 3D, Motion & Retro Experiences
-- **Dark Gallery Split-Screen Hero** (`/`): Radial `<Spotlight />` + lazy-loaded **Spline 3D** scene (`next/dynamic` with `ssr: false`) + instant **2D Archival Mode** toggle.
-- **3D Era Artifact Nebula** (`/museum`): **React Three Fiber v9 + Drei** `ParticleSphere` with `OrbitControls` and `webglcontextlost` fallback.
-- **Voices of the Lost Web** (`/`): 3D-tilted vertical marquee (`3d-marquee.tsx`) of community memories.
-- **Curator's CardStack & Stacked Carousel** (`/`, `/artifacts`): Auto-advancing exhibit stacks with WCAG 2.2 AA single-pointer navigation.
-- **Interactive 3D Archival Folders** (`/archive`): Hover/focus-interactive folders for *GeoCities Neighborhoods* & *Yahoo! Directory*.
-- **Local Museum Passport & Procedural Retro Soundscape** (`/museum`, `/communities`): Browser-local `localStorage` visitor passport tracking stamps and guestbook memories, paired with Web Audio API chimes (zero external audio files, zero tracking).
-- **"Do You Remember…?" Nostalgia Cards & Guided Trails** (`/discover`): Curated thematic trails and serendipitous exhibit discovery.
-- **Editorial Moderation Queue Preview** (`/contribute`): Filterable submission table and slide-over review sheet.
+- **Dark Gallery Split-Screen Hero** (`/`): Radial `<Spotlight />` + 2D-first archival preview with opt-in **Spline 3D** scene (`next/dynamic` with `ssr: false`).
+- **The Internet Memory Universe (Nebula 2.0)** (`/museum`): Data-driven hybrid radial 8-era 3D galaxy (`src/lib/nebula/`, `src/components/nebula/`) with deterministic placement, instanced starfield (`<instancedMesh>` + `frameloop="demand"`), verified relationship lines, Universe/Timeline/Era modes, HTML Exhibit Inspector, and device-tiered 2D fallbacks.
+- **Swiss Poster Edition** (`/poster`): Interactive bubble-poster exhibition (`AstroAssociationTemplate`) with popping canvas wordmarks, palette switcher, preservation project dossiers, and live-printing local Visitor Passport.
+- **Premium Archival Artifact Assemblage** (`/artifacts/[slug]`): Deep-charcoal editorial layout with two-column monospaced historical intro, overlapping archival dossier slips, framed specimen plate, and JSON record export.
+- **Voices of the Lost Web** (`/`), **CardStack** (`/`), **3D Archival Folders** (`/archive`), **Stacked Carousel** (`/artifacts`), **"Do You Remember…?" Cards** (`/discover`), **Retro Guestbook** (`/communities`), and **Sandboxed Reconstruction Lab** (`/laboratory/[slug]`).
 
 ### 3. Archival Ingestion & Database Ready
 - **Rate-Limited Wayback CDX Client** (`src/lib/archive/cdx-client.ts`): Throttled to `<= 1 req/s` with exponential backoff on `429`/`504` responses per official `wayback-cdx-server` guidelines.
@@ -50,7 +47,8 @@ An interactive digital museum, historical web archive, and progressive 2D/3D exh
 | Route | Description |
 | :--- | :--- |
 | `/` | Museum Entrance (Dark Spotlight + Spline Hero, Eras, Websites, Artifacts, CardStack, 3D Marquee) |
-| `/museum` | Spatial Museum Wings, Spline 3D Lobby, R3F Artifact Nebula, Local Museum Passport |
+| `/museum` | Spatial Museum Wings, Spline 3D Lobby, **Internet Memory Universe 2.0**, Local Museum Passport |
+| `/poster` | Swiss Bubble Poster Edition with popping wordmarks & live Passport printer |
 | `/timeline` | Internet Time Machine with scroll-driven narrative & chronological milestones |
 | `/eras` & `/eras/:slug` | Eight historical internet eras |
 | `/archive` & `/archive/:slug` | Searchable/filterable Lost Websites Archive & 3D Directory Folders |
@@ -93,8 +91,11 @@ npm run build
 
 ## Architecture Documentation
 
-Comprehensive product discovery, technical architecture, database ER diagrams, security isolation rules, and ADRs are located in [`docs/`](./docs/):
+Comprehensive product discovery, technical architecture, database ER diagrams, security isolation rules, repository audit, and 3D Universe architecture are located in [`docs/`](./docs/):
 - `01-project-discovery.md` through `18-open-questions.md`
+- `19-existing-repository-audit.md`
+- `20-implementation-execution-plan.md`
+- `21-internet-memory-universe.md`
 
 ---
 

@@ -10,6 +10,7 @@ const CORE_ROUTES = [
   "/archive/livejournal",
   "/archive/newgrounds",
   "/artifacts",
+  "/artifacts/88x31-web-buttons",
   "/communities",
   "/discover",
   "/search?q=geocities",
@@ -74,5 +75,19 @@ test.describe("Museum of Lost Internet — E2E & WCAG 2.2 AA", () => {
     const sandbox = await iframe.getAttribute("sandbox");
     expect(sandbox).toContain("allow-scripts");
     expect(sandbox).not.toContain("allow-same-origin");
+  });
+
+  test("artifact assemblage detail page passes WCAG 2.2 AA and renders dossier", async ({ page }) => {
+    await page.goto("/artifacts/88x31-web-buttons", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { level: 1, name: /88×31 Pixel Web Badges/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Download JSON/i })).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    const seriousOrCritical = results.violations.filter(
+      (v) => v.impact === "critical" || v.impact === "serious"
+    );
+    expect(seriousOrCritical).toEqual([]);
   });
 });
