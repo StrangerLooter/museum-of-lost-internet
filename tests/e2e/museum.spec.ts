@@ -15,6 +15,8 @@ const CORE_ROUTES = [
   "/search?q=geocities",
   "/sources",
   "/contribute",
+  "/laboratory",
+  "/laboratory/geocities-area51-1998",
 ];
 
 test.describe("Museum of Lost Internet — E2E & WCAG 2.2 AA", () => {
@@ -62,5 +64,14 @@ test.describe("Museum of Lost Internet — E2E & WCAG 2.2 AA", () => {
         `WCAG 2.2 AA violations on ${route}: ${JSON.stringify(seriousOrCritical, null, 2)}`
       ).toEqual([]);
     }
+  });
+
+  test("reconstruction lab enforces sandbox without allow-same-origin", async ({ page }) => {
+    await page.goto("/laboratory/geocities-area51-1998", { waitUntil: "domcontentloaded" });
+    const iframe = page.locator("iframe");
+    await expect(iframe).toBeVisible();
+    const sandbox = await iframe.getAttribute("sandbox");
+    expect(sandbox).toContain("allow-scripts");
+    expect(sandbox).not.toContain("allow-same-origin");
   });
 });
