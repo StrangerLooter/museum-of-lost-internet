@@ -23,6 +23,34 @@ export interface UnifiedSearchResults {
   totalCount: number;
 }
 
+export interface MuseumRepository {
+  getAllEras(): Promise<HistoricalEra[]>;
+  getEraBySlug(slug: string): Promise<HistoricalEra | undefined>;
+  getAllWebsites(): Promise<LostWebsite[]>;
+  getWebsiteBySlug(slug: string): Promise<LostWebsite | undefined>;
+  getWebsitesByEra(eraSlug: string): Promise<LostWebsite[]>;
+  getAllArtifacts(): Promise<DigitalArtifact[]>;
+  getArtifactBySlug(slug: string): Promise<DigitalArtifact | undefined>;
+  getAllCommunities(): Promise<ForgottenCommunity[]>;
+  getCommunityBySlug(slug: string): Promise<ForgottenCommunity | undefined>;
+  getAllEvents(): Promise<HistoricalEvent[]>;
+  searchMuseum(input: SearchQueryInput): Promise<UnifiedSearchResults>;
+}
+
+export const seedMuseumRepository: MuseumRepository = {
+  getAllEras: async () => getAllEras(),
+  getEraBySlug: async (slug) => getEraBySlug(slug),
+  getAllWebsites: async () => getAllWebsites(),
+  getWebsiteBySlug: async (slug) => getWebsiteBySlug(slug),
+  getWebsitesByEra: async (eraSlug) => getWebsitesByEra(eraSlug),
+  getAllArtifacts: async () => getAllArtifacts(),
+  getArtifactBySlug: async (slug) => getArtifactBySlug(slug),
+  getAllCommunities: async () => getAllCommunities(),
+  getCommunityBySlug: async (slug) => getCommunityBySlug(slug),
+  getAllEvents: async () => getAllEvents(),
+  searchMuseum: async (input) => searchMuseum(input),
+};
+
 export function getAllEras(): HistoricalEra[] {
   return [...HISTORICAL_ERAS].sort((a, b) => a.sortOrder - b.sortOrder);
 }

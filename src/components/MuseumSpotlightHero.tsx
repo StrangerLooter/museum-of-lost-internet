@@ -7,7 +7,8 @@ import { Spotlight } from "@/components/ui/spotlight";
 import { SplineScene } from "@/components/ui/splite";
 
 export function MuseumSpotlightHero() {
-  const [show3D, setShow3D] = useState(true);
+  // Default to 2D archival preview for fast LCP <= 2.5s; 3D loads on explicit opt-in
+  const [show3D, setShow3D] = useState(false);
 
   return (
     <section

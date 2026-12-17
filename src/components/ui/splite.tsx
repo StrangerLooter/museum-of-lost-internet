@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import React, { Component, Suspense, useEffect, useState } from "react";
+import React, { Component, Suspense, useSyncExternalStore } from "react";
 
 const Spline = dynamic(() => import("@splinetool/react-spline"), {
   ssr: false,
@@ -34,16 +34,18 @@ interface SplineSceneProps {
   className?: string;
 }
 
-export function SplineScene({ scene, className }: SplineSceneProps) {
-  const [reducedMotion, setReducedMotion] = useState(false);
+function subscribeReducedMotion(cb: () => void) {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = () => setReducedMotion(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
+export function SplineScene({ scene, className }: SplineSceneProps) {
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false
+  );
 
   const fallbackUI = (
     <div className="flex h-full w-full flex-col items-center justify-center border border-stone-800 bg-[#0E1012] p-6 text-center">

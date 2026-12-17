@@ -9,7 +9,10 @@ export function MuseumPassportBadge() {
   const [passport, setPassport] = useState<MuseumPassport | null>(null);
 
   useEffect(() => {
-    setPassport(loadPassport());
+    const id = requestAnimationFrame(() => {
+      setPassport(loadPassport());
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
   const handleStamp = () => {

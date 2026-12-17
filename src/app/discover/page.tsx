@@ -1,9 +1,9 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import { Compass, Shuffle } from "lucide-react";
+import { Compass } from "lucide-react";
 import { getAllWebsites } from "@/lib/domain/repository";
 import { WebsiteCard } from "@/components/WebsiteCard";
 import { RememberCards } from "@/components/RememberCards";
+import { RandomExhibitButton } from "@/components/RandomExhibitButton";
 
 export const metadata: Metadata = {
   title: "Guided Discovery",
@@ -31,7 +31,7 @@ const CURATED_TRAILS = [
 
 export default function DiscoverPage() {
   const allSites = getAllWebsites();
-  const randomSite = allSites[Math.floor(Math.random() * allSites.length)] ?? allSites[0];
+  const allSlugs = allSites.map((s) => s.slug);
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
@@ -49,15 +49,7 @@ export default function DiscoverPage() {
           </p>
         </div>
 
-        {randomSite && (
-          <Link
-            href={`/archive/${randomSite.slug}`}
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-md bg-[#16181A] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#2C3035] transition-colors shrink-0"
-          >
-            <Shuffle className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-            Random Exhibit: {randomSite.name}
-          </Link>
-        )}
+        <RandomExhibitButton slugs={allSlugs} />
       </header>
 
       <div className="mt-12 space-y-14">

@@ -30,10 +30,13 @@ export function RetroGuestbook() {
   const [era, setEra] = useState("1996–2000");
 
   useEffect(() => {
-    const passport = loadPassport();
-    if (passport.memories.length > 0) {
-      setMemories([...passport.memories, ...SEED_ENTRIES]);
-    }
+    const id = requestAnimationFrame(() => {
+      const passport = loadPassport();
+      if (passport.memories.length > 0) {
+        setMemories([...passport.memories, ...SEED_ENTRIES]);
+      }
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {

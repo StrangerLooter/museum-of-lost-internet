@@ -17,6 +17,7 @@ const CORE_ROUTES = [
   "/contribute",
   "/laboratory",
   "/laboratory/geocities-area51-1998",
+  "/poster",
 ];
 
 test.describe("Museum of Lost Internet — E2E & WCAG 2.2 AA", () => {

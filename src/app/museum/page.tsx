@@ -54,6 +54,13 @@ const WINGS = [
     description: "Read our archival citation standards, epistemic labeling, and preservation ethics.",
     status: "Open (Phase 1)",
   },
+  {
+    title: "Swiss Poster Edition",
+    href: "/poster",
+    icon: Compass,
+    description: "Interactive bubble-poster exhibition with live passport card printer and palette switcher.",
+    status: "Interactive Wing",
+  },
 ];
 
 export default function MuseumHubPage() {

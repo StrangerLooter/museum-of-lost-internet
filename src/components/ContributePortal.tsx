@@ -81,15 +81,18 @@ export function ContributePortal() {
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as QueueItem[];
-        if (Array.isArray(parsed) && parsed.length > 0) setQueue(parsed);
+    const id = requestAnimationFrame(() => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as QueueItem[];
+          if (Array.isArray(parsed) && parsed.length > 0) setQueue(parsed);
+        }
+      } catch {
+        // Ignore storage errors
       }
-    } catch {
-      // Ignore storage errors
-    }
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
   const persistQueue = (next: QueueItem[]) => {

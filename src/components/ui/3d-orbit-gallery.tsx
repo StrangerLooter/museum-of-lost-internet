@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 
@@ -12,60 +12,82 @@ const ERA_COLORS = [
   "#38BDF8", // CRT Cyan
 ];
 
-export function ParticleSphere() {
-  const groupRef = useRef<THREE.Group>(null);
+const PARTICLE_COUNT = 160;
 
-  const particles = useMemo(() => {
-    const items: { pos: [number, number, number]; color: string; size: number }[] = [];
-    const count = 160;
+export function ParticleSphere() {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+
+  const { matrices, colors } = useMemo(() => {
+    const matList: THREE.Matrix4[] = [];
+    const colList: THREE.Color[] = [];
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < count; i++) {
-      const y = 1 - (i / (count - 1)) * 2;
+    const dummy = new THREE.Object3D();
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const y = 1 - (i / (PARTICLE_COUNT - 1)) * 2;
       const radius = Math.sqrt(1 - y * y);
       const theta = goldenAngle * i;
       const r = 4.2;
-      items.push({
-        pos: [
-          Math.cos(theta) * radius * r,
-          y * r,
-          Math.sin(theta) * radius * r,
-        ],
-        color: ERA_COLORS[i % ERA_COLORS.length],
-        size: i % 5 === 0 ? 0.14 : 0.08,
-      });
+      const scale = i % 5 === 0 ? 1.5 : 0.9;
+
+      dummy.position.set(
+        Math.cos(theta) * radius * r,
+        y * r,
+        Math.sin(theta) * radius * r
+      );
+      dummy.scale.setScalar(scale);
+      dummy.updateMatrix();
+      matList.push(dummy.matrix.clone());
+      colList.push(new THREE.Color(ERA_COLORS[i % ERA_COLORS.length]));
     }
-    return items;
+
+    return { matrices: matList, colors: colList };
   }, []);
 
-  useFrame((_, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.08;
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      mesh.setMatrixAt(i, matrices[i]);
+      mesh.setColorAt(i, colors[i]);
     }
-  });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [matrices, colors]);
 
   return (
-    <group ref={groupRef}>
-      {particles.map((p, idx) => (
-        <mesh key={idx} position={p.pos}>
-          <sphereGeometry args={[p.size, 10, 10]} />
-          <meshStandardMaterial
-            color={p.color}
-            emissive={p.color}
-            emissiveIntensity={0.35}
-          />
-        </mesh>
-      ))}
-    </group>
+    <instancedMesh ref={meshRef} args={[undefined, undefined, PARTICLE_COUNT]}>
+      <sphereGeometry args={[0.09, 10, 10]} />
+      <meshStandardMaterial roughness={0.35} metalness={0.15} />
+    </instancedMesh>
   );
 }
 
 export function OrbitArtifactGallery() {
   const [contextLost, setContextLost] = useState(false);
+  const canvasElRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const el = canvasElRef.current;
+    if (!el) return;
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      setContextLost(true);
+    };
+    const onRestored = () => setContextLost(false);
+
+    el.addEventListener("webglcontextlost", onLost);
+    el.addEventListener("webglcontextrestored", onRestored);
+    return () => {
+      el.removeEventListener("webglcontextlost", onLost);
+      el.removeEventListener("webglcontextrestored", onRestored);
+    };
+  }, []);
 
   if (contextLost) {
     return (
       <div className="flex h-[380px] w-full flex-col items-center justify-center rounded-xl border border-[#DEDAD0] bg-[#0E1012] p-6 text-center text-stone-300">
-        <p className="font-mono-archival text-xs uppercase text-[#0F766E]">
+        <p className="font-mono-archival text-xs uppercase text-[#2DD4BF]">
           WebGL Context Unavailable
         </p>
         <p className="mt-2 text-sm">
@@ -78,22 +100,20 @@ export function OrbitArtifactGallery() {
   return (
     <div className="relative h-[420px] w-full overflow-hidden rounded-xl border border-stone-800 bg-[#0E1012]">
       <Canvas
+        frameloop="demand"
         camera={{ position: [-8, 1.5, 8], fov: 48 }}
         dpr={[1, 2]}
         onCreated={({ gl }) => {
-          gl.domElement.addEventListener("webglcontextlost", (e) => {
-            e.preventDefault();
-            setContextLost(true);
-          });
+          canvasElRef.current = gl.domElement;
         }}
       >
-        <ambientLight intensity={0.6} />
-        <pointLight position={[10, 10, 10]} intensity={1.2} />
+        <ambientLight intensity={0.7} />
+        <pointLight position={[10, 10, 10]} intensity={1.4} />
         <ParticleSphere />
         <OrbitControls enablePan={false} enableZoom={true} enableRotate={true} />
       </Canvas>
       <div className="pointer-events-none absolute bottom-3 left-4 rounded bg-black/70 px-3 py-1.5 font-mono-archival text-[11px] text-stone-300">
-        Drag to orbit · Scroll to zoom · 160 Era Artifact Nodes
+        Drag to orbit · Scroll to zoom · 160 Instanced Era Nodes (Demand Rendered)
       </div>
     </div>
   );
