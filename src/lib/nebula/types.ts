@@ -25,6 +25,9 @@ export interface UniverseExhibit {
   preservationStatus?: PreservationStatus;
   epistemicType: EpistemicType;
   href: string;
+  thumbnailUrl?: string;
+  thumbnailAlt?: string;
+  thumbnailLicense?: string;
   captures: WebsiteCapture[];
   sources: SourceCitation[];
   relatedSlugs: string[];

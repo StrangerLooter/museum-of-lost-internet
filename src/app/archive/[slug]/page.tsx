@@ -8,6 +8,12 @@ import {
   getWebsiteBySlug,
 } from "@/lib/domain/repository";
 import { EpistemicBadge, PreservationBadge } from "@/components/EpistemicBadge";
+import { getMediaForExhibit } from "@/lib/data/media";
+import { HistoricalGallery } from "@/components/media/HistoricalGallery";
+import {
+  getClaimsForExhibit,
+  getRelationshipsForExhibit,
+} from "@/lib/data/knowledge-graph";
 
 export async function generateStaticParams() {
   return getAllWebsites().map((w) => ({ slug: w.slug }));
@@ -100,6 +106,30 @@ export default async function WebsiteDetailPage({
         </dl>
       </header>
 
+      {/* Verified Visual Records */}
+      {(() => {
+        const mediaItems = getMediaForExhibit("website", site.slug);
+        return (
+          <section aria-labelledby="visual-records-heading" className="mt-8">
+            <h2
+              id="visual-records-heading"
+              className="font-serif-display text-xl font-semibold text-[#16181A] mb-4"
+            >
+              Verified Visual Records
+            </h2>
+            {mediaItems.length > 0 ? (
+              <HistoricalGallery assets={mediaItems} exhibitName={site.name} />
+            ) : (
+              <HistoricalGallery
+                assets={[]}
+                exhibitName={site.name}
+                emptyNotice={`No permissively licensed local visual capture is currently published for ${site.name}. Use the verified Wayback Machine captures below to inspect historical snapshots.`}
+              />
+            )}
+          </section>
+        );
+      })()}
+
       <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-10">
         <div className="lg:col-span-2 space-y-8">
           <section>
@@ -139,6 +169,105 @@ export default async function WebsiteDetailPage({
               ))}
             </ul>
           </section>
+
+          {/* Verified Claims & Evidence */}
+          {(() => {
+            const claims = getClaimsForExhibit(site.slug);
+            const relationships = getRelationshipsForExhibit(site.slug);
+            return (
+              <>
+                {claims.length > 0 && (
+                  <section aria-labelledby="claims-heading">
+                    <h2
+                      id="claims-heading"
+                      className="font-serif-display text-2xl font-semibold text-[#16181A]"
+                    >
+                      Verified Claims &amp; Evidence
+                    </h2>
+                    <ul className="mt-4 space-y-3">
+                      {claims.map((claim) => (
+                        <li
+                          key={claim.id}
+                          className="rounded-lg border border-[#DEDAD0] bg-white p-4 text-sm space-y-2"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-archival text-[11px]">
+                            <span className="rounded border border-teal-200 bg-teal-50 px-2 py-0.5 font-semibold text-[#0F766E]">
+                              {claim.confidence.replace(/_/g, " ")}
+                            </span>
+                            <span className="text-[#4A4E54]">
+                              Accessed {claim.accessedAt}
+                            </span>
+                          </div>
+                          <p className="text-[#16181A] leading-relaxed">
+                            {claim.claimText}
+                          </p>
+                          {claim.uncertaintyNote && (
+                            <p className="rounded bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-950">
+                              <strong>Uncertainty note:</strong> {claim.uncertaintyNote}
+                            </p>
+                          )}
+                          <a
+                            href={claim.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono-archival text-xs text-[#0F766E] hover:underline"
+                          >
+                            {claim.sourceTitle}
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                {relationships.length > 0 && (
+                  <section aria-labelledby="relationships-heading">
+                    <h2
+                      id="relationships-heading"
+                      className="font-serif-display text-2xl font-semibold text-[#16181A]"
+                    >
+                      Documented Historical Relationships
+                    </h2>
+                    <ul className="mt-4 space-y-3">
+                      {relationships.map((rel) => (
+                        <li
+                          key={rel.id}
+                          className="rounded-lg border border-[#DEDAD0] bg-[#FAF8F4] p-4 text-xs space-y-1.5"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-archival">
+                            <span className="font-semibold text-[#0F766E]">
+                              {rel.relationshipType.replace(/_/g, " ")}
+                            </span>
+                            {rel.toHref && (
+                              <Link
+                                href={rel.toHref}
+                                className="font-semibold text-[#16181A] underline underline-offset-4 hover:text-[#0F766E]"
+                              >
+                                {rel.fromLabel} → {rel.toLabel}
+                              </Link>
+                            )}
+                          </div>
+                          <p className="text-[#4A4E54] leading-relaxed">
+                            {rel.evidenceSummary}
+                          </p>
+                          <a
+                            href={rel.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono-archival text-[#0F766E] hover:underline"
+                          >
+                            {rel.sourceTitle}
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </>
+            );
+          })()}
         </div>
 
         {/* Provenance & Captures Sidebar */}

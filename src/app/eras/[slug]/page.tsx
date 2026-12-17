@@ -8,6 +8,8 @@ import {
   getWebsitesByEra,
 } from "@/lib/domain/repository";
 import { WebsiteCard } from "@/components/WebsiteCard";
+import { getMediaForExhibit } from "@/lib/data/media";
+import { HistoricalGallery } from "@/components/media/HistoricalGallery";
 
 export async function generateStaticParams() {
   return getAllEras().map((era) => ({ slug: era.slug }));
@@ -70,6 +72,16 @@ export default async function EraDetailPage({
           ))}
         </div>
       </header>
+
+      {(() => {
+        const eraMedia = getMediaForExhibit("era", era.slug);
+        if (eraMedia.length === 0) return null;
+        return (
+          <section aria-label="Era Historical Photography" className="mt-8">
+            <HistoricalGallery assets={eraMedia} exhibitName={era.title} />
+          </section>
+        );
+      })()}
 
       <section className="mt-10">
         <h2 className="font-serif-display text-2xl font-semibold text-[#16181A]">

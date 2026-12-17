@@ -23,13 +23,33 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://museumoflostinternet.org";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "The Museum of Lost Internet",
     template: "%s — The Museum of Lost Internet",
   },
   description:
     "An interactive digital museum dedicated to preserving, exploring, and documenting the forgotten history of the internet. Nothing on the internet should be forgotten.",
+  alternates: {
+    canonical: "./",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: "The Museum of Lost Internet",
+    title: "The Museum of Lost Internet",
+    description:
+      "Preserving extinct websites, forgotten online communities, early web artifacts, and verified Wayback Machine provenance.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "The Museum of Lost Internet",
+    description:
+      "An interactive digital museum preserving the forgotten history of the internet.",
+  },
 };
 
 export default function RootLayout({

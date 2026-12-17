@@ -1,0 +1,281 @@
+[
+  {
+    "slug": "geocities",
+    "url": "http://www.geocities.com",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "19961022173245",
+        "original": "http://www.geocities.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/19961022173245/http://www.geocities.com:80/"
+      },
+      {
+        "timestamp": "19970222174751",
+        "original": "http://www1.geocities.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/19970222174751/http://www1.geocities.com:80/"
+      }
+    ]
+  },
+  {
+    "slug": "altavista",
+    "url": "http://www.altavista.digital.com",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "19960511013133",
+        "original": "http://www.altavista.digital.com:80///",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/19960511013133/http://www.altavista.digital.com:80///"
+      },
+      {
+        "timestamp": "19970201010313",
+        "original": "http://altavista.digital.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/19970201010313/http://altavista.digital.com:80/"
+      }
+    ]
+  },
+  {
+    "slug": "friendster",
+    "url": "http://www.friendster.com",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "20040329211848",
+        "original": "http://www.friendster.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20040329211848/http://www.friendster.com:80/"
+      },
+      {
+        "timestamp": "20050102035749",
+        "original": "http://friendster.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20050102035749/http://friendster.com:80/"
+      }
+    ]
+  },
+  {
+    "slug": "myspace",
+    "url": "http://www.myspace.com",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "19961221174030",
+        "original": "http://www.myspace.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/19961221174030/http://www.myspace.com:80/"
+      },
+      {
+        "timestamp": "19970117054427",
+        "original": "http://www.myspace.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/19970117054427/http://www.myspace.com:80/"
+      }
+    ]
+  },
+  {
+    "slug": "orkut",
+    "url": "http://www.orkut.com",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "20010202033200",
+        "original": "http://orkut.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20010202033200/http://orkut.com:80/"
+      },
+      {
+        "timestamp": "20030207010727",
+        "original": "http://orkut.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20030207010727/http://orkut.com:80/"
+      }
+    ]
+  },
+  {
+    "slug": "google-reader",
+    "url": "http://www.google.com/reader",
+    "ok": true,
+    "captures": []
+  },
+  {
+    "slug": "vine",
+    "url": "https://vine.co",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "20120823030040",
+        "original": "http://vine.co/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20120823030040/http://vine.co/"
+      },
+      {
+        "timestamp": "20130125010609",
+        "original": "http://vine.co/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20130125010609/http://vine.co/"
+      }
+    ]
+  },
+  {
+    "slug": "yahoo-directory",
+    "url": "http://www.yahoo.com",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "19961017235908",
+        "original": "http://www2.yahoo.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/19961017235908/http://www2.yahoo.com:80/"
+      },
+      {
+        "timestamp": "19970109130853",
+        "original": "http://www9.yahoo.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/19970109130853/http://www9.yahoo.com:80/"
+      }
+    ]
+  },
+  {
+    "slug": "livejournal",
+    "url": "http://www.livejournal.com",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "19991127092624",
+        "original": "http://www.livejournal.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/19991127092624/http://www.livejournal.com:80/"
+      },
+      {
+        "timestamp": "20000116101128",
+        "original": "http://www.livejournal.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20000116101128/http://www.livejournal.com:80/"
+      }
+    ]
+  },
+  {
+    "slug": "newgrounds",
+    "url": "http://www.newgrounds.com",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "19981212031345",
+        "original": "http://www.newgrounds.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/19981212031345/http://www.newgrounds.com:80/"
+      },
+      {
+        "timestamp": "19990420024530",
+        "original": "http://www.newgrounds.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/19990420024530/http://www.newgrounds.com:80/"
+      }
+    ]
+  },
+  {
+    "slug": "msn-messenger",
+    "url": "http://messenger.msn.com",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "19991012062956",
+        "original": "http://messenger.msn.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/19991012062956/http://messenger.msn.com:80/"
+      },
+      {
+        "timestamp": "20000229033701",
+        "original": "http://messenger.msn.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20000229033701/http://messenger.msn.com:80/"
+      }
+    ]
+  },
+  {
+    "slug": "bebo",
+    "url": "http://www.bebo.com",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "20001018114037",
+        "original": "http://bebo.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20001018114037/http://bebo.com:80/"
+      },
+      {
+        "timestamp": "20010922025224",
+        "original": "http://www.bebo.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20010922025224/http://www.bebo.com:80/"
+      }
+    ]
+  },
+  {
+    "slug": "habbo-hotel",
+    "url": "http://www.habbo.com",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "20010220163202",
+        "original": "http://www.habbo.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20010220163202/http://www.habbo.com:80/"
+      },
+      {
+        "timestamp": "20020328055742",
+        "original": "http://www.habbo.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20020328055742/http://www.habbo.com:80/"
+      }
+    ]
+  },
+  {
+    "slug": "limewire",
+    "url": "http://www.limewire.com",
+    "ok": true,
+    "captures": [
+      {
+        "timestamp": "20010202024800",
+        "original": "http://www.limewire.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20010202024800/http://www.limewire.com:80/"
+      },
+      {
+        "timestamp": "20020123205639",
+        "original": "http://limewire.com:80/",
+        "mime": "text/html",
+        "status": "200",
+        "waybackUrl": "https://web.archive.org/web/20020123205639/http://limewire.com:80/"
+      }
+    ]
+  }
+]

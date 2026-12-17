@@ -5,6 +5,7 @@ import { Compass, Clock, Layers, RotateCcw, Search } from "lucide-react";
 import { buildUniverseDataset } from "@/lib/nebula/exhibit-adapter";
 import {
   detectDeviceQualityTier,
+  downgradeTier,
   getRenderConfigForTier,
 } from "@/lib/nebula/device-capabilities";
 import type {
@@ -206,6 +207,7 @@ export function EraArtifactUniverse() {
                 setSelectedEraSlug((prev) => (prev === slug ? null : slug))
               }
               onSelectExhibit={(ex) => setSelectedExhibit(ex)}
+              onPerformanceDegrade={() => setTier((prev) => downgradeTier(prev))}
             />
           ) : mode === "timeline" ? (
             <TimelineMode

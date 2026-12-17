@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { getAllCommunities, getCommunityBySlug } from "@/lib/domain/repository";
+import { getMediaForExhibit } from "@/lib/data/media";
+import { ExhibitMediaFigure } from "@/components/media/ExhibitMediaFigure";
 
 export async function generateStaticParams() {
   return getAllCommunities().map((c) => ({ slug: c.slug }));
@@ -46,6 +48,18 @@ export default async function CommunityDetailPage({
         </h1>
         <p className="mt-4 text-base text-[#4A4E54] leading-relaxed">{comm.summary}</p>
       </header>
+
+      {(() => {
+        const commMedia = getMediaForExhibit("community", comm.slug);
+        if (commMedia.length === 0) return null;
+        return (
+          <section aria-label="Community Visual Documentation" className="mt-8">
+            {commMedia.map((asset) => (
+              <ExhibitMediaFigure key={asset.id} asset={asset} priority />
+            ))}
+          </section>
+        );
+      })()}
 
       <section className="mt-8 rounded-lg border border-[#DEDAD0] bg-white p-6 space-y-6">
         <div>

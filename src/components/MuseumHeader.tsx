@@ -75,6 +75,12 @@ export function MuseumHeader() {
               {item.label}
             </Link>
           ))}
+          <Link
+            href="/contribute"
+            className="min-h-[44px] shrink-0 inline-flex items-center px-3 py-1.5 text-sm font-medium text-[#0F766E] rounded-md hover:bg-[#EAE6DC]"
+          >
+            Contribute
+          </Link>
         </nav>
       </div>
     </header>

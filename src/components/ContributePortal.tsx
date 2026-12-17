@@ -124,19 +124,36 @@ export function ContributePortal() {
       return;
     }
 
-    let serverId = `SUB-${105 + queue.length}`;
+    let serverId = `DEMO-${105 + queue.length}`;
+    let persisted = false;
+    let modeLabel = "Local Demonstration Mode";
+
     try {
       const res = await fetch("/api/submissions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
+        body: JSON.stringify({ ...parsed.data, websiteHp: "" }),
       });
-      if (res.ok) {
-        const json = (await res.json()) as { id?: string };
-        if (json.id) serverId = json.id;
+      const json = (await res.json()) as {
+        id?: string;
+        persisted?: boolean;
+        mode?: string;
+        error?: string;
+      };
+
+      if (!res.ok) {
+        setFormError(json.error ?? `Submission rejected (HTTP ${res.status}).`);
+        return;
       }
+
+      if (json.id) serverId = json.id;
+      persisted = Boolean(json.persisted);
+      modeLabel = persisted
+        ? "Persisted to Moderation Database"
+        : "Demonstration Mode (Browser-Local Only)";
     } catch {
-      // Offline / local fallback
+      setFormError("Network error while contacting the submission API.");
+      return;
     }
 
     const newItem: QueueItem = {
@@ -157,7 +174,9 @@ export function ContributePortal() {
     setUrl("");
     setSourceUrl("");
     setNotes("");
-    setFormSuccess(`Submitted ${newItem.id} to the PENDING_REVIEW moderation queue.`);
+    setFormSuccess(
+      `Submitted ${newItem.id} to PENDING_REVIEW (${modeLabel}).`
+    );
   };
 
   const handleDecision = (id: string, status: Exclude<SubmissionStatus, "ALL">) => {

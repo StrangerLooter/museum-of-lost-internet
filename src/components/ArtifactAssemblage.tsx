@@ -2,9 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, Check, Download, ExternalLink, FileText } from "lucide-react";
 import type { DigitalArtifact } from "@/lib/domain/types";
 import { EpistemicBadge } from "./EpistemicBadge";
+import { getPrimaryMediaForExhibit } from "@/lib/data/media";
 
 interface ArtifactAssemblageProps {
   artifact: DigitalArtifact;
@@ -48,7 +50,7 @@ export function ArtifactAssemblage({
   };
 
   return (
-    <div className="min-h-screen bg-[#121315] text-[#F5EFE6]">
+    <div className="min-h-screen overflow-x-hidden bg-[#121315] text-[#F5EFE6]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         {/* Top Archival Breadcrumb & Index Tag */}
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -149,31 +151,54 @@ export function ArtifactAssemblage({
 
           {/* Center Large Framed Specimen */}
           <div className="lg:col-span-6 z-20">
-            <figure className="rounded-sm border-[10px] border-[#EAE6DC] bg-[#1C1E22] p-6 sm:p-10 shadow-2xl">
-              <div className="aspect-[4/3] w-full rounded border border-stone-700 bg-[#0E1012] p-6 flex flex-col items-center justify-center text-center">
-                <span className="font-mono-archival text-[11px] uppercase tracking-widest text-[#2DD4BF]">
-                  Archival Specimen Plate · {artifact.artifactType.replace("_", " ")}
-                </span>
-                <p className="mt-4 font-serif-display text-2xl sm:text-3xl text-white">
-                  {artifact.title}
-                </p>
-                <p className="mt-2 font-mono-archival text-xs text-stone-400">
-                  {artifact.dimensions ?? artifact.mimeType} · c. {artifact.createdYear}
-                </p>
-                {artifact.websiteName && (
-                  <Link
-                    href={`/archive/${artifact.websiteSlug}`}
-                    className="mt-6 inline-flex min-h-[40px] items-center gap-1.5 rounded border border-stone-700 bg-stone-900 px-4 font-mono-archival text-xs text-[#2DD4BF] hover:border-[#2DD4BF]"
-                  >
-                    Parent Exhibit: {artifact.websiteName} →
-                  </Link>
-                )}
-              </div>
-              <figcaption className="mt-3 flex items-center justify-between font-mono-archival text-[11px] text-stone-400">
-                <span>Plate: {artifact.slug}</span>
-                <span>{artifact.editorialStatus}</span>
-              </figcaption>
-            </figure>
+            {(() => {
+              const verifiedMedia = getPrimaryMediaForExhibit("artifact", artifact.slug);
+              return (
+                <figure className="rounded-sm border-[10px] border-[#EAE6DC] bg-[#1C1E22] p-6 sm:p-10 shadow-2xl">
+                  <div className="aspect-[4/3] w-full rounded border border-stone-700 bg-[#0E1012] p-6 flex flex-col items-center justify-center text-center overflow-hidden">
+                    {verifiedMedia?.publicUrl ? (
+                      <Image
+                        src={verifiedMedia.publicUrl}
+                        alt={verifiedMedia.alt}
+                        width={verifiedMedia.width}
+                        height={verifiedMedia.height}
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 520px"
+                        className="max-h-full w-auto object-contain"
+                      />
+                    ) : (
+                      <>
+                        <span className="font-mono-archival text-[11px] uppercase tracking-widest text-[#2DD4BF]">
+                          Archival Specimen Plate · {artifact.artifactType.replace("_", " ")}
+                        </span>
+                        <p className="mt-4 font-serif-display text-2xl sm:text-3xl text-white">
+                          {artifact.title}
+                        </p>
+                        <p className="mt-2 font-mono-archival text-xs text-stone-400">
+                          {artifact.dimensions ?? artifact.mimeType} · c. {artifact.createdYear}
+                        </p>
+                        {artifact.websiteName && (
+                          <Link
+                            href={`/archive/${artifact.websiteSlug}`}
+                            className="mt-6 inline-flex min-h-[40px] items-center gap-1.5 rounded border border-stone-700 bg-stone-900 px-4 font-mono-archival text-xs text-[#2DD4BF] hover:border-[#2DD4BF]"
+                          >
+                            Parent Exhibit: {artifact.websiteName} →
+                          </Link>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <figcaption className="mt-3 flex items-center justify-between font-mono-archival text-[11px] text-stone-400">
+                    <span>
+                      {verifiedMedia
+                        ? `${verifiedMedia.license} · ${verifiedMedia.dateLabel}`
+                        : `Plate: ${artifact.slug}`}
+                    </span>
+                    <span>{artifact.editorialStatus}</span>
+                  </figcaption>
+                </figure>
+              );
+            })()}
           </div>
 
           {/* Right Floating Cobalt Metadata Card & Action Buttons */}
@@ -217,6 +242,20 @@ export function ArtifactAssemblage({
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
+            {(() => {
+              const verifiedMedia = getPrimaryMediaForExhibit("artifact", artifact.slug);
+              if (!verifiedMedia?.publicUrl) return null;
+              return (
+                <a
+                  href={verifiedMedia.publicUrl}
+                  download={verifiedMedia.originalFilename}
+                  className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 rounded-lg border border-stone-700 bg-stone-900 px-3 text-xs font-mono-archival text-[#2DD4BF] hover:border-[#2DD4BF]"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Download Verified Asset ({verifiedMedia.mimeType.split("/")[1]?.toUpperCase()})
+                </a>
+              );
+            })()}
           </div>
         </div>
 

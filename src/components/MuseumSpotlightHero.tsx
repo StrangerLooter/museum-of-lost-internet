@@ -98,32 +98,85 @@ export function MuseumSpotlightHero() {
             </div>
           </div>
 
-          {/* Right Column: Interactive Spline 3D Exhibit with 2D Toggle */}
+          {/* Right Column: Editorial Archival Vitrine with Opt-In 3D */}
           <div className="lg:col-span-5">
-            <div className="relative h-[360px] sm:h-[430px] w-full overflow-hidden rounded-xl border border-stone-800 bg-stone-950/90">
+            <div className="relative min-h-[380px] sm:h-[440px] w-full overflow-hidden rounded-xl border border-stone-800 bg-[#121518] bg-obsidian-grid">
               {show3D ? (
                 <SplineScene
                   scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
-                  className="h-full w-full"
+                  className="h-[380px] sm:h-full w-full"
                 />
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
-                  <span className="font-mono-archival text-xs uppercase tracking-widest text-[#0F766E]">
-                    2D Archival Mode
-                  </span>
-                  <p className="mt-2 font-serif-display text-2xl text-[#F5EFE6]">
-                    8 Eras · 8 Flagship Exhibits
-                  </p>
-                  <p className="mt-2 max-w-xs text-xs text-stone-400 leading-relaxed">
-                    3D rendering paused for low-bandwidth or distraction-free
-                    reading. All historical records remain 100% accessible.
-                  </p>
-                  <Link
-                    href="/archive/geocities"
-                    className="mt-4 inline-flex min-h-[40px] items-center rounded-md border border-stone-700 px-4 text-xs font-mono-archival text-[#F5EFE6] hover:border-[#0D9488]"
-                  >
-                    Inspect GeoCities (1994–2009) →
-                  </Link>
+                <div className="flex h-full w-full flex-col justify-between p-5 sm:p-6 pb-14">
+                  <div className="flex items-center justify-between gap-2 border-b border-stone-800 pb-3">
+                    <span className="font-mono-archival text-[11px] uppercase tracking-widest text-[#2DD4BF]">
+                      Exhibition Vitrine · 2D Mode
+                    </span>
+                    <span className="font-mono-archival text-[11px] text-stone-400">
+                      8 Eras · 14 Exhibits
+                    </span>
+                  </div>
+
+                  {/* Stacked Archival Specimen Cards */}
+                  <div className="my-4 space-y-3">
+                    <Link
+                      href="/archive/geocities"
+                      className="block rounded-lg border border-stone-700/80 bg-stone-900/90 p-3.5 hover:border-[#2DD4BF] transition-colors"
+                    >
+                      <div className="flex items-center justify-between font-mono-archival text-[10px] text-stone-400">
+                        <span className="text-[#2DD4BF]">ARC-1994 · GEOCITIES</span>
+                        <span>geocities.com</span>
+                      </div>
+                      <p className="mt-1 font-serif-display text-lg font-semibold text-[#F5EFE6]">
+                        GeoCities Virtual Neighborhoods
+                      </p>
+                      <p className="mt-0.5 text-xs text-stone-300 line-clamp-1">
+                        38+ million personal homepages archived before the 2009 shutdown.
+                      </p>
+                    </Link>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <Link
+                        href="/archive/altavista"
+                        className="block rounded-lg border border-stone-800 bg-stone-900/70 p-3 hover:border-[#2DD4BF] transition-colors"
+                      >
+                        <span className="font-mono-archival text-[10px] text-[#2DD4BF]">
+                          1995–2013
+                        </span>
+                        <p className="mt-1 font-serif-display text-base font-semibold text-[#F5EFE6]">
+                          AltaVista
+                        </p>
+                        <p className="mt-0.5 font-mono-archival text-[10px] text-stone-400 truncate">
+                          Search &amp; Babel Fish
+                        </p>
+                      </Link>
+
+                      <Link
+                        href="/artifacts/88x31-web-buttons"
+                        className="block rounded-lg border border-stone-800 bg-stone-900/70 p-3 hover:border-[#2DD4BF] transition-colors"
+                      >
+                        <span className="font-mono-archival text-[10px] text-[#FBBF24]">
+                          ARTIFACT · 1996
+                        </span>
+                        <p className="mt-1 font-serif-display text-base font-semibold text-[#F5EFE6]">
+                          88×31 Badges
+                        </p>
+                        <p className="mt-0.5 font-mono-archival text-[10px] text-stone-400 truncate">
+                          Micro-button culture
+                        </p>
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[11px] font-mono-archival text-stone-400">
+                    <span>Verified Wayback Provenance</span>
+                    <Link
+                      href="/archive"
+                      className="text-[#2DD4BF] hover:underline"
+                    >
+                      Open Index →
+                    </Link>
+                  </div>
                 </div>
               )}
 
@@ -131,9 +184,9 @@ export function MuseumSpotlightHero() {
                 type="button"
                 onClick={() => setShow3D((prev) => !prev)}
                 aria-pressed={show3D}
-                className="absolute bottom-3 right-3 z-20 inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-stone-700 bg-stone-900/90 px-3 text-xs font-mono-archival text-stone-200 hover:border-[#0D9488] cursor-pointer"
+                className="absolute bottom-3 right-3 z-20 inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-stone-700 bg-stone-900/95 px-3 text-xs font-mono-archival text-stone-200 hover:border-[#2DD4BF] cursor-pointer"
               >
-                <Eye className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                <Eye className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
                 {show3D ? "Switch to 2D" : "Enable 3D"}
               </button>
             </div>

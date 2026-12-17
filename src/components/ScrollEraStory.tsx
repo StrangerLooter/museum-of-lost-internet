@@ -53,13 +53,13 @@ export function ScrollEraStory() {
         {CHAPTERS.map((ch, idx) => (
           <motion.div
             key={ch.code}
-            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={reduceMotion ? false : { y: 12 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-            transition={{ duration: 0.5, delay: idx * 0.1 }}
+            transition={{ duration: 0.4, delay: idx * 0.08 }}
             className="rounded-lg border border-stone-800 bg-stone-900/50 p-5"
           >
-            <span className="font-mono-archival text-[11px] text-[#0F766E]">
+            <span className="font-mono-archival text-[11px] text-[#2DD4BF]">
               {ch.code}
             </span>
             <h3 className="mt-2 font-serif-display text-xl font-semibold text-[#F5EFE6]">

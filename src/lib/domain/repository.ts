@@ -5,13 +5,16 @@ import {
   HISTORICAL_EVENTS,
   LOST_WEBSITES,
 } from "../data/seed";
+import { ATLAS_NODES, MEMORY_TRAILS } from "../data/atlas";
 import { SearchQueryInput } from "./schemas";
 import {
+  AtlasNode,
   DigitalArtifact,
   ForgottenCommunity,
   HistoricalEra,
   HistoricalEvent,
   LostWebsite,
+  MemoryTrail,
 } from "./types";
 
 export interface UnifiedSearchResults {
@@ -23,7 +26,7 @@ export interface UnifiedSearchResults {
   totalCount: number;
 }
 
-export interface MuseumRepository {
+export interface CatalogRepository {
   getAllEras(): Promise<HistoricalEra[]>;
   getEraBySlug(slug: string): Promise<HistoricalEra | undefined>;
   getAllWebsites(): Promise<LostWebsite[]>;
@@ -36,6 +39,20 @@ export interface MuseumRepository {
   getAllEvents(): Promise<HistoricalEvent[]>;
   searchMuseum(input: SearchQueryInput): Promise<UnifiedSearchResults>;
 }
+
+export interface SubmissionRepository {
+  createSubmission(input: {
+    title: string;
+    url: string;
+    type: string;
+    eraSlug: string;
+    sourceUrl: string;
+    notes: string;
+    contributorId: string | null;
+  }): Promise<{ id: string; persisted: boolean }>;
+}
+
+export type MuseumRepository = CatalogRepository;
 
 export const seedMuseumRepository: MuseumRepository = {
   getAllEras: async () => getAllEras(),
@@ -89,6 +106,18 @@ export function getCommunityBySlug(slug: string): ForgottenCommunity | undefined
 
 export function getAllEvents(): HistoricalEvent[] {
   return [...HISTORICAL_EVENTS].sort((a, b) => a.year - b.year);
+}
+
+export function getAtlasNodes(): AtlasNode[] {
+  return [...ATLAS_NODES].sort((a, b) => a.year - b.year);
+}
+
+export function getMemoryTrails(): MemoryTrail[] {
+  return MEMORY_TRAILS;
+}
+
+export function getMemoryTrailBySlug(slug: string): MemoryTrail | undefined {
+  return MEMORY_TRAILS.find((t) => t.slug === slug);
 }
 
 export function getWebsiteCategories(): string[] {

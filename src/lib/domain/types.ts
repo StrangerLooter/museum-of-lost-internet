@@ -19,6 +19,53 @@ export type EpistemicType =
   | "AI_RECONSTRUCTION"
   | "DISPUTED";
 
+export type ClaimConfidence =
+  | "VERIFIED_FACT"
+  | "STRONGLY_SUPPORTED"
+  | "REPORTED_ACCOUNT"
+  | "PERSONAL_MEMORY"
+  | "SPECULATIVE_RECONSTRUCTION"
+  | "UNKNOWN"
+  | "DISPUTED";
+
+export type HistoricalRelationshipType =
+  | "CREATED_BY"
+  | "OWNED_BY"
+  | "ACQUIRED_BY"
+  | "COMPETED_WITH"
+  | "INFLUENCED_BY"
+  | "PRECEDED_BY"
+  | "SUCCEEDED_BY"
+  | "USED_TECHNOLOGY"
+  | "HOSTED_COMMUNITY"
+  | "PARTICIPATED_IN_EVENT"
+  | "PRESERVED_BY"
+  | "SHUT_DOWN_AFTER";
+
+export interface HistoricalClaim {
+  id: string;
+  exhibitSlug: string;
+  claimText: string;
+  confidence: ClaimConfidence;
+  sourceTitle: string;
+  sourceUrl: string;
+  accessedAt: string;
+  uncertaintyNote?: string;
+}
+
+export interface HistoricalRelationship {
+  id: string;
+  fromSlug: string;
+  fromLabel: string;
+  toSlug: string;
+  toLabel: string;
+  toHref?: string;
+  relationshipType: HistoricalRelationshipType;
+  evidenceSummary: string;
+  sourceTitle: string;
+  sourceUrl: string;
+}
+
 export type DatePrecision = "DAY" | "MONTH" | "YEAR" | "APPROX" | "UNKNOWN";
 
 export interface SourceCitation {
@@ -114,6 +161,66 @@ export interface HistoricalEvent {
   description: string;
   relatedWebsiteSlugs: string[];
   technologies: string[];
+}
+
+export type GeographicPrecision =
+  | "EXACT_SITE"
+  | "CITY"
+  | "REGION"
+  | "COUNTRY"
+  | "APPROXIMATE";
+
+export interface GeographicOrigin {
+  city: string;
+  region?: string;
+  countryCode: string;
+  lat: number;
+  lng: number;
+  precision: GeographicPrecision;
+  notes?: string;
+}
+
+export interface AuthorityIdentifiers {
+  wikidataId?: string;
+  archiveOrgId?: string;
+  rfcNumber?: string;
+}
+
+export interface MemoryTrailStop {
+  order: number;
+  entityType: "website" | "artifact" | "community" | "event";
+  slug: string;
+  title: string;
+  year: number;
+  locationLabel: string;
+  caption: string;
+}
+
+export interface MemoryTrail {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  theme: string;
+  estimatedMinutes: number;
+  stops: MemoryTrailStop[];
+  epistemicType: EpistemicType;
+  sources: SourceCitation[];
+}
+
+export interface AtlasNode {
+  id: string;
+  slug: string;
+  title: string;
+  kind: "infrastructure" | "website";
+  year: number;
+  endYear?: number | null;
+  eraSlug: string;
+  origin: GeographicOrigin;
+  summary: string;
+  routeHref: string;
+  sourceLabel: string;
+  sourceUrl: string;
 }
 
 export interface ForgottenCommunity {

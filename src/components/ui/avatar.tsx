@@ -1,4 +1,5 @@
 import * as React from "react";
+import Image, { type ImageProps } from "next/image";
 import { cn } from "@/lib/utils";
 
 export function Avatar({
@@ -19,11 +20,15 @@ export function Avatar({
 export function AvatarImage({
   className,
   alt = "",
+  width = 36,
+  height = 36,
   ...props
-}: React.ImgHTMLAttributes<HTMLImageElement>) {
+}: Omit<ImageProps, "alt"> & { alt?: string }) {
   return (
-    <img
+    <Image
       alt={alt}
+      width={width}
+      height={height}
       className={cn("aspect-square h-full w-full object-cover", className)}
       {...props}
     />

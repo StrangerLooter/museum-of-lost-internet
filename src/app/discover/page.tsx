@@ -1,9 +1,16 @@
+import Link from "next/link";
 import type { Metadata } from "next";
-import { Compass } from "lucide-react";
-import { getAllWebsites } from "@/lib/domain/repository";
+import { Compass, Network } from "lucide-react";
+import {
+  getAllEras,
+  getAllWebsites,
+  getMemoryTrails,
+  getWebsiteCategories,
+} from "@/lib/domain/repository";
 import { WebsiteCard } from "@/components/WebsiteCard";
 import { RememberCards } from "@/components/RememberCards";
 import { RandomExhibitButton } from "@/components/RandomExhibitButton";
+import { MemoryTrailsSection } from "@/components/MemoryTrailsSection";
 
 export const metadata: Metadata = {
   title: "Guided Discovery",
@@ -31,6 +38,9 @@ const CURATED_TRAILS = [
 
 export default function DiscoverPage() {
   const allSites = getAllWebsites();
+  const eras = getAllEras();
+  const categories = getWebsiteCategories();
+  const trails = getMemoryTrails();
   const allSlugs = allSites.map((s) => s.slug);
 
   return (
@@ -49,8 +59,76 @@ export default function DiscoverPage() {
           </p>
         </div>
 
-        <RandomExhibitButton slugs={allSlugs} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/explore/graph"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-md border border-[#DEDAD0] bg-white px-4 text-xs font-mono-archival font-medium text-[#16181A] hover:border-[#0D9488] hover:text-[#0F766E]"
+          >
+            <Network className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+            Knowledge Graph
+          </Link>
+          <RandomExhibitButton slugs={allSlugs} />
+        </div>
       </header>
+
+      {/* Discovery Pathways: Era, Category & Preservation Status */}
+      <section aria-label="Browse by Era, Category, and Preservation Status" className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="rounded-xl border border-[#DEDAD0] bg-white p-5">
+          <h2 className="font-mono-archival text-xs uppercase tracking-wider font-semibold text-[#0F766E]">
+            By Historical Era
+          </h2>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {eras.map((era) => (
+              <Link
+                key={era.id}
+                href={`/search?era=${era.slug}`}
+                className="rounded border border-[#DEDAD0] bg-[#FAF8F4] px-2.5 py-1 text-xs font-mono-archival text-[#16181A] hover:border-[#0D9488]"
+              >
+                {era.periodLabel}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-[#DEDAD0] bg-white p-5">
+          <h2 className="font-mono-archival text-xs uppercase tracking-wider font-semibold text-[#0F766E]">
+            By Platform Category
+          </h2>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {categories.map((cat) => (
+              <Link
+                key={cat}
+                href={`/search?category=${encodeURIComponent(cat)}`}
+                className="rounded border border-[#DEDAD0] bg-[#FAF8F4] px-2.5 py-1 text-xs font-mono-archival text-[#16181A] hover:border-[#0D9488]"
+              >
+                {cat}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-[#DEDAD0] bg-white p-5">
+          <h2 className="font-mono-archival text-xs uppercase tracking-wider font-semibold text-[#0F766E]">
+            By Preservation Status
+          </h2>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {[
+              { key: "PARTIALLY_ARCHIVED", label: "Partially Archived" },
+              { key: "ARCHIVED_INTERACTIVE", label: "Interactive Archive" },
+              { key: "SCREENSHOT_ONLY", label: "Screenshots Only" },
+              { key: "LOST", label: "Lost / Unrecovered" },
+            ].map((st) => (
+              <Link
+                key={st.key}
+                href={`/search?status=${st.key}`}
+                className="rounded border border-[#DEDAD0] bg-[#FAF8F4] px-2.5 py-1 text-xs font-mono-archival text-[#16181A] hover:border-[#0D9488]"
+              >
+                {st.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <div className="mt-12 space-y-14">
         {CURATED_TRAILS.map((trail) => {
@@ -78,6 +156,8 @@ export default function DiscoverPage() {
           );
         })}
       </div>
+
+      <MemoryTrailsSection trails={trails} />
 
       <RememberCards />
     </div>

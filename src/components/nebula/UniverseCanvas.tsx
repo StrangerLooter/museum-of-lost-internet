@@ -11,6 +11,7 @@ import type {
   UniverseEraNode,
   UniverseExhibit,
 } from "@/lib/nebula/types";
+import { reportMuseumTelemetry } from "@/components/WebVitalsReporter";
 
 interface UniverseCanvasProps {
   eraNodes: UniverseEraNode[];
@@ -22,9 +23,16 @@ interface UniverseCanvasProps {
   renderConfig: DeviceRenderConfig;
   onSelectEra: (eraSlug: string) => void;
   onSelectExhibit: (exhibit: UniverseExhibit) => void;
+  onPerformanceDegrade?: () => void;
 }
 
-function InstancedStarfield({ count }: { count: number }) {
+function InstancedStarfield({
+  count,
+  geometry,
+}: {
+  count: number;
+  geometry: THREE.SphereGeometry;
+}) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
 
   const matrices = useMemo(() => {
@@ -60,8 +68,7 @@ function InstancedStarfield({ count }: { count: number }) {
   if (count === 0) return null;
 
   return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
-      <sphereGeometry args={[0.05, 6, 6]} />
+    <instancedMesh ref={meshRef} args={[geometry, undefined, count]}>
       <meshBasicMaterial color="#475569" transparent opacity={0.45} />
     </instancedMesh>
   );
@@ -70,14 +77,20 @@ function InstancedStarfield({ count }: { count: number }) {
 function CameraRig({
   focusTarget,
   controlsRef,
+  isDocumentHidden,
+  onPerformanceDegrade,
 }: {
   focusTarget: [number, number, number] | null;
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
+  isDocumentHidden: boolean;
+  onPerformanceDegrade?: () => void;
 }) {
   const { camera, invalidate } = useThree();
   const desiredPos = useRef(new THREE.Vector3(0, 7, 15));
   const desiredTarget = useRef(new THREE.Vector3(0, 0, 0));
   const animating = useRef(false);
+  const slowFrames = useRef(0);
+  const degradedOnce = useRef(false);
 
   useEffect(() => {
     if (focusTarget) {
@@ -92,10 +105,20 @@ function CameraRig({
       desiredPos.current.set(0, 7, 15);
     }
     animating.current = true;
-    invalidate();
-  }, [focusTarget, invalidate]);
+    if (!isDocumentHidden) invalidate();
+  }, [focusTarget, invalidate, isDocumentHidden]);
 
   useFrame((_, delta) => {
+    if (isDocumentHidden) return;
+
+    if (delta > 0.08 && !degradedOnce.current && onPerformanceDegrade) {
+      slowFrames.current += 1;
+      if (slowFrames.current >= 8) {
+        degradedOnce.current = true;
+        onPerformanceDegrade();
+      }
+    }
+
     if (!animating.current) return;
     const step = Math.min(1, delta * 4.5);
     camera.position.lerp(desiredPos.current, step);
@@ -123,28 +146,65 @@ export function UniverseCanvas({
   renderConfig,
   onSelectEra,
   onSelectExhibit,
+  onPerformanceDegrade,
 }: UniverseCanvasProps) {
   const [contextLost, setContextLost] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const canvasElRef = useRef<HTMLCanvasElement | null>(null);
+  const [isDocumentHidden, setIsDocumentHidden] = useState(false);
+  const [touchOrbitEnabled, setTouchOrbitEnabled] = useState(false);
+  const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
 
+  // Shared GPU geometries with explicit disposal on unmount
+  const sharedGeometries = useMemo(() => {
+    return {
+      star: new THREE.SphereGeometry(0.05, 6, 6),
+      core: new THREE.OctahedronGeometry(0.75, 0),
+      torus: new THREE.TorusGeometry(0.9, 0.03, 8, 32),
+      landmark: new THREE.BoxGeometry(0.68, 0.46, 0.06),
+      artifact: new THREE.OctahedronGeometry(0.24, 0),
+    };
+  }, []);
+
   useEffect(() => {
-    const el = canvasElRef.current;
-    if (!el) return;
+    return () => {
+      sharedGeometries.star.dispose();
+      sharedGeometries.core.dispose();
+      sharedGeometries.torus.dispose();
+      sharedGeometries.landmark.dispose();
+      sharedGeometries.artifact.dispose();
+    };
+  }, [sharedGeometries]);
+
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      setIsDocumentHidden(document.hidden);
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!canvasEl) return;
     const onLost = (e: Event) => {
       e.preventDefault();
       setContextLost(true);
+      reportMuseumTelemetry({
+        kind: "webgl-failure",
+        name: "UniverseWebGLContextLost",
+      });
     };
     const onRestored = () => setContextLost(false);
 
-    el.addEventListener("webglcontextlost", onLost);
-    el.addEventListener("webglcontextrestored", onRestored);
+    canvasEl.addEventListener("webglcontextlost", onLost);
+    canvasEl.addEventListener("webglcontextrestored", onRestored);
     return () => {
-      el.removeEventListener("webglcontextlost", onLost);
-      el.removeEventListener("webglcontextrestored", onRestored);
+      canvasEl.removeEventListener("webglcontextlost", onLost);
+      canvasEl.removeEventListener("webglcontextrestored", onRestored);
     };
-  }, []);
+  }, [canvasEl]);
 
   const focusTarget = useMemo<[number, number, number] | null>(() => {
     if (selectedExhibitId) {
@@ -160,7 +220,7 @@ export function UniverseCanvas({
 
   if (contextLost) {
     return (
-      <div className="flex h-[520px] w-full flex-col items-center justify-center rounded-xl border border-stone-800 bg-[#0E1012] p-6 text-center text-stone-300">
+      <div className="flex h-[420px] sm:h-[520px] w-full flex-col items-center justify-center rounded-xl border border-stone-800 bg-[#0E1012] p-6 text-center text-stone-300">
         <p className="font-mono-archival text-xs uppercase text-[#2DD4BF]">
           WebGL Context Lost
         </p>
@@ -168,18 +228,29 @@ export function UniverseCanvas({
           The browser reclaimed GPU memory. Switch to Timeline Mode above to
           continue exploring all historical exhibits.
         </p>
+        <button
+          type="button"
+          onClick={() => setContextLost(false)}
+          className="mt-4 min-h-[40px] rounded-md border border-stone-700 bg-stone-900 px-4 text-xs font-mono-archival text-white hover:border-[#2DD4BF] cursor-pointer"
+        >
+          Attempt WebGL Recovery
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="relative h-[520px] w-full overflow-hidden rounded-xl border border-stone-800 bg-[#0E1012]">
+    <div
+      className={`relative h-[380px] sm:h-[480px] lg:h-[520px] w-full overflow-hidden rounded-xl border border-stone-800 bg-[#0E1012] ${
+        touchOrbitEnabled ? "touch-none" : "touch-pan-y"
+      }`}
+    >
       <Canvas
         frameloop="demand"
         dpr={renderConfig.dpr}
         camera={{ position: [0, 7, 15], fov: 46, near: 0.1, far: 100 }}
         onCreated={({ gl }) => {
-          canvasElRef.current = gl.domElement;
+          setCanvasEl(gl.domElement);
         }}
       >
         <color attach="background" args={["#0E1012"]} />
@@ -187,13 +258,15 @@ export function UniverseCanvas({
         <pointLight position={[8, 12, 8]} intensity={1.2} />
 
         {/* Central Archival Core */}
-        <mesh position={[0, 0, 0]}>
-          <octahedronGeometry args={[0.75, 0]} />
+        <mesh position={[0, 0, 0]} geometry={sharedGeometries.core}>
           <meshStandardMaterial color="#0F766E" wireframe />
         </mesh>
 
         {/* Layer A: Instanced Ambient Starfield */}
-        <InstancedStarfield count={renderConfig.ambientNodeCount} />
+        <InstancedStarfield
+          count={renderConfig.ambientNodeCount}
+          geometry={sharedGeometries.star}
+        />
 
         {/* 8 Historical Era Sector Anchors */}
         {eraNodes.map((node) => {
@@ -201,12 +274,12 @@ export function UniverseCanvas({
           return (
             <group key={node.era.id} position={node.center}>
               <mesh
+                geometry={sharedGeometries.torus}
                 onClick={(e) => {
                   e.stopPropagation();
                   onSelectEra(node.era.slug);
                 }}
               >
-                <torusGeometry args={[0.9, 0.03, 8, 32]} />
                 <meshBasicMaterial
                   color={node.color}
                   transparent
@@ -242,6 +315,11 @@ export function UniverseCanvas({
           return (
             <group key={ex.id} position={ex.position}>
               <mesh
+                geometry={
+                  ex.isLandmark
+                    ? sharedGeometries.landmark
+                    : sharedGeometries.artifact
+                }
                 onClick={(e) => {
                   e.stopPropagation();
                   onSelectExhibit(ex);
@@ -256,11 +334,6 @@ export function UniverseCanvas({
                   document.body.style.cursor = "auto";
                 }}
               >
-                {ex.isLandmark ? (
-                  <boxGeometry args={[0.68, 0.46, 0.06]} />
-                ) : (
-                  <octahedronGeometry args={[0.24, 0]} />
-                )}
                 <meshStandardMaterial
                   color={isSelected ? "#FFFFFF" : color}
                   emissive={color}
@@ -309,7 +382,12 @@ export function UniverseCanvas({
             />
           ))}
 
-        <CameraRig focusTarget={focusTarget} controlsRef={controlsRef} />
+        <CameraRig
+          focusTarget={focusTarget}
+          controlsRef={controlsRef}
+          isDocumentHidden={isDocumentHidden}
+          onPerformanceDegrade={onPerformanceDegrade}
+        />
         <OrbitControls
           ref={controlsRef}
           enablePan={true}
@@ -320,8 +398,17 @@ export function UniverseCanvas({
         />
       </Canvas>
 
-      <div className="pointer-events-none absolute bottom-3 left-4 rounded bg-black/75 px-3 py-1.5 font-mono-archival text-[11px] text-stone-300">
-        Drag to orbit · Scroll to zoom · Click frame to inspect ({renderConfig.tier} tier)
+      <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <div className="rounded bg-black/75 px-3 py-1.5 font-mono-archival text-[11px] text-stone-300">
+          Drag to orbit · Scroll to zoom · Click frame to inspect ({renderConfig.tier} tier)
+        </div>
+        <button
+          type="button"
+          onClick={() => setTouchOrbitEnabled((prev) => !prev)}
+          className="pointer-events-auto md:hidden min-h-[36px] rounded border border-stone-700 bg-stone-900/90 px-3 font-mono-archival text-[11px] text-stone-200 cursor-pointer"
+        >
+          {touchOrbitEnabled ? "Lock Page Scroll" : "Enable Touch Orbit"}
+        </button>
       </div>
     </div>
   );

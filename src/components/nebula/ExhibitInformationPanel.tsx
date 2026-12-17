@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight, ExternalLink, X } from "lucide-react";
 import { EpistemicBadge, PreservationBadge } from "@/components/EpistemicBadge";
 import type { UniverseExhibit } from "@/lib/nebula/types";
@@ -82,6 +83,23 @@ export function ExhibitInformationPanel({
           <p className="font-mono-archival text-xs text-stone-400 truncate">
             URL: <span className="text-stone-200">{exhibit.originalUrl}</span>
           </p>
+        )}
+
+        {exhibit.thumbnailUrl && (
+          <div className="overflow-hidden rounded-lg border border-stone-800 bg-[#14171A] p-2">
+            <Image
+              src={exhibit.thumbnailUrl}
+              alt={exhibit.thumbnailAlt ?? exhibit.name}
+              width={400}
+              height={240}
+              className="max-h-36 w-full object-contain"
+            />
+            {exhibit.thumbnailLicense && (
+              <p className="mt-1.5 text-right font-mono-archival text-[10px] text-stone-400">
+                Verified Media · {exhibit.thumbnailLicense}
+              </p>
+            )}
+          </div>
         )}
 
         <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">

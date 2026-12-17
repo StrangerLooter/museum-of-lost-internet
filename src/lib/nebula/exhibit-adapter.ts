@@ -6,6 +6,8 @@ import {
   getAllWebsites,
 } from "@/lib/domain/repository";
 import { buildEraNodes, computeExhibitPosition } from "./era-layout";
+import { getPrimaryMediaForExhibit } from "@/lib/data/media";
+import { HISTORICAL_RELATIONSHIPS } from "@/lib/data/knowledge-graph";
 import type {
   UniverseConnection,
   UniverseEraNode,
@@ -46,6 +48,7 @@ export function buildUniverseDataset(): UniverseDataset {
       ? "Active / Unknown"
       : "Unknown";
 
+    const media = getPrimaryMediaForExhibit("website", site.slug);
     rawItems.push({
       id: site.id,
       slug: site.slug,
@@ -62,6 +65,9 @@ export function buildUniverseDataset(): UniverseDataset {
       preservationStatus: site.preservationStatus,
       epistemicType: site.epistemicType,
       href: `/archive/${site.slug}`,
+      thumbnailUrl: media?.publicUrl ?? undefined,
+      thumbnailAlt: media?.alt,
+      thumbnailLicense: media?.license,
       captures: site.captures,
       sources: site.sources,
       relatedSlugs: [],
@@ -152,6 +158,21 @@ export function buildUniverseDataset(): UniverseDataset {
           label: `${ex.name} → ${target.name}`,
         });
       }
+    }
+  }
+
+  for (const rel of HISTORICAL_RELATIONSHIPS) {
+    const fromEx = exhibitBySlug.get(rel.fromSlug);
+    const toEx = exhibitBySlug.get(rel.toSlug);
+    if (fromEx && toEx) {
+      connections.push({
+        id: rel.id,
+        fromId: fromEx.id,
+        toId: toEx.id,
+        fromPos: fromEx.position,
+        toPos: toEx.position,
+        label: `${fromEx.name} (${rel.relationshipType.replace(/_/g, " ")}) ${toEx.name}`,
+      });
     }
   }
 

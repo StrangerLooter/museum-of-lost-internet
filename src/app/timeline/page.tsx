@@ -1,7 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getAllEras, getAllEvents, getAllWebsites } from "@/lib/domain/repository";
+import {
+  getAllEras,
+  getAllEvents,
+  getAllWebsites,
+  getAtlasNodes,
+} from "@/lib/domain/repository";
 import { ScrollEraStory } from "@/components/ScrollEraStory";
+import { AtlasLauncher } from "@/components/atlas/AtlasLauncher";
 
 export const metadata: Metadata = {
   title: "Internet Time Machine",
@@ -13,6 +19,7 @@ export default function TimelinePage() {
   const eras = getAllEras();
   const events = getAllEvents();
   const websites = getAllWebsites();
+  const atlasNodes = getAtlasNodes();
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12">
@@ -44,6 +51,8 @@ export default function TimelinePage() {
       </header>
 
       <ScrollEraStory />
+
+      <AtlasLauncher nodes={atlasNodes} eras={eras} />
 
       <ol className="mt-12 space-y-14 relative border-l-2 border-[#DEDAD0] ml-3 pl-6 sm:pl-8">
         {eras.map((era) => {
